@@ -3450,6 +3450,7 @@ iframe[src*="netlify"],
       function ensureClientIds(targetState) {
         if (!targetState || !Array.isArray(targetState.orders)) return;
         if (!Array.isArray(targetState.clients)) targetState.clients = [];
+        if (!Array.isArray(targetState.contacts)) targetState.contacts = [];
         if (!Array.isArray(targetState.trash)) targetState.trash = [];
         if (!Array.isArray(targetState.quotes)) targetState.quotes = [];
         if (!Number.isFinite(Number(targetState.quoteSeq)) || Number(targetState.quoteSeq) < 1) {
@@ -6164,30 +6165,48 @@ window.addEventListener('popstate', () => {
         renderClientPriceMemory();
         const q = typed.toLowerCase();
         if (!q) { sugBox.classList.remove('open'); return; }
-     const matches = state.clients.filter(c =>
-  (c.name && c.name.toLowerCase().includes(q)) ||
-  (c.phone && c.phone.toLowerCase().includes(q))
-).slice(0, 5);
+     const seenKeys = new Set();
+      const pool = [];
 
-        sugBox.innerHTML = matches.map(c => `
-          <div class="sug-item" data-cid="${c.id}">
-            <span><strong>${escapeHtml(c.name)}</strong></span>
-            <span class="sug-sub">${escapeHtml(c.phone || '')}</span>
-          </div>
-        `).join('');
+      (state.clients || []).forEach(c => {
+        const key = (c.phone || '').replace(/\D+/g, '') || (c.name || '').trim().toLowerCase();
+        if (key) seenKeys.add(key);
+        pool.push({ ...c, _isContactOnly: false });
+      });
+
+      (state.contacts || []).forEach(cnt => {
+        const key = (cnt.phone || '').replace(/\D+/g, '') || (cnt.name || '').trim().toLowerCase();
+        if (key && seenKeys.has(key)) return;
+        if (key) seenKeys.add(key);
+        pool.push({ ...cnt, _isContactOnly: true });
+      });
+
+      const matches = pool.filter(c =>
+        (c.name && c.name.toLowerCase().includes(q)) ||
+        (c.phone && c.phone.toLowerCase().includes(q))
+      ).slice(0, 6);
+
+      sugBox.innerHTML = matches.map(c => `
+        <div class="sug-item" data-cid="${c.id}">
+          <span><strong>${escapeHtml(c.name)}</strong>${c._isContactOnly ? ' <span class="sug-sub">• Contacto</span>' : ''}</span>
+          <span class="sug-sub">${escapeHtml(c.phone || '')}</span>
+        </div>
+      `).join('');
         sugBox.classList.add('open');
 
         sugBox.querySelectorAll('.sug-item').forEach(el => {
           el.addEventListener('click', () => {
-            const cli = state.clients.find(c => c.id === el.dataset.cid);
-            if (cli) {
-              ui.selectedClientId = cli.id;
-              ui.selectedClientName = cli.name;
-              ordClientInput.value = cli.name;
-              document.getElementById('ordPhone').value = cli.phone || '';
-              document.getElementById('ordAddress').value = cli.address || '';
-              document.getElementById('ordMaps').value = cli.mapsUrl || '';
-            }
+            const rawPick = (state.clients || []).find(c => c.id === el.dataset.cid)
+        || (state.contacts || []).find(cnt => cnt.id === el.dataset.cid);
+      if (rawPick) {
+        const isFromContacts = !(state.clients || []).some(c => c.id === rawPick.id);
+        ui.selectedClientId = isFromContacts ? '' : rawPick.id;
+        ui.selectedClientName = rawPick.name || '';
+        ordClientInput.value = rawPick.name || '';
+        document.getElementById('ordPhone').value = rawPick.phone || '';
+        document.getElementById('ordAddress').value = rawPick.address || '';
+        document.getElementById('ordMaps').value = rawPick.mapsUrl || '';
+      }
             ui.pickingNewObra = false;
             sugBox.classList.remove('open');
             renderClientObrasPicker();
@@ -11003,6 +11022,7 @@ function mergeById(localArr, remoteArr) {
       ...state,
       orders: mergeById(state.orders, remote.orders),
       clients: mergeById(state.clients, remote.clients),
+      contacts: mergeById(state.contacts || [], remote.contacts || []),
       trash: mergeById(state.trash, remote.trash),
       quotes: mergeById(state.quotes, remote.quotes),
       quoteSeq: Math.max(Number(state.quoteSeq || 1), Number(remote.quoteSeq || 1)),
@@ -11136,7 +11156,7 @@ function mergeById(localArr, remoteArr) {
           '¿Deseas borrar todos los pedidos y clientes actuales para empezar en blanco? Se mantendrán tu logo, colores y datos de Yape.',
           'Sí, dejar en blanco',
           () => {
-            state = { orders: [], clients: [], trash: [], quotes: [], quoteSeq: 1, seq: 1, updatedAt: Date.now() };
+            state = { ...state, orders: [], clients: [], trash: [], quotes: [], quoteSeq: 1, seq: 1, updatedAt: Date.now() };
             closeModal('settingsModal');
             saveState();
             showToast('Datos limpiados. Listo para empezar de cero');
@@ -11156,6 +11176,7 @@ function mergeById(localArr, remoteArr) {
             state = {
               orders: parsed.orders,
               clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+              contacts: Array.isArray(parsed.contacts) ? parsed.contacts : (state.contacts || []),
               trash: Array.isArray(parsed.trash) ? parsed.trash : [],
               quotes: Array.isArray(parsed.quotes) ? parsed.quotes : [],
               quoteSeq: parsed.quoteSeq || 1,
