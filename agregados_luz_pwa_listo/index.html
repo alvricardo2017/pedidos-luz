@@ -6600,6 +6600,42 @@ window.addEventListener('pageshow', () => {
           for (let i = created.length - 1; i >= 0; i--) {
             state.orders.unshift(created[i]);
           }
+          if (created.length > 0 && (clientName || phone)) {
+      if (!Array.isArray(state.clients)) state.clients = [];
+      const ordNormPhone = typeof normalizePeruPhone === 'function' ? normalizePeruPhone(phone || '') : (phone || '');
+      const cleanName = (clientName || phone || '').trim();
+
+      let existingClient = state.clients.find(c =>
+        (linkedClientId && c.id === linkedClientId) ||
+        (ordNormPhone && c.phone && (
+          (typeof normalizePeruPhone === 'function' ? normalizePeruPhone(c.phone) : c.phone) === ordNormPhone
+        )) ||
+        (cleanName && c.name && c.name.trim().toLowerCase() === cleanName.toLowerCase())
+      );
+
+      if (!existingClient) {
+        const newClientId = linkedClientId || ('cli_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+        existingClient = {
+          id: newClientId,
+          name: cleanName,
+          phone: phone || '',
+          address: address || '',
+          mapsUrl: mapsUrl || '',
+          updatedAt: Date.now()
+        };
+        state.clients.push(existingClient);
+      } else {
+        if (cleanName && !existingClient.name) existingClient.name = cleanName;
+        if (phone && !existingClient.phone) existingClient.phone = phone;
+        if (address && !existingClient.address) existingClient.address = address;
+        if (mapsUrl && !existingClient.mapsUrl) existingClient.mapsUrl = mapsUrl;
+        existingClient.updatedAt = Date.now();
+      }
+
+      created.forEach(o => {
+        if (!o.clientId) o.clientId = existingClient.id;
+      });
+    }
 
           if (ui.sourceQuoteId && Array.isArray(state.quotes)) {
             const srcQ = state.quotes.find(q => q.id === ui.sourceQuoteId);
@@ -9199,27 +9235,32 @@ if (cfgImportVcfBtn && cfgVcfFileInput) {
 
       if (!name && !rawPhone) continue;
 
-      const exists = (state.clients || []).some(c =>
-        (name && c.name && c.name.toLowerCase() === name.toLowerCase()) ||
-        (normPhone && c.phone && (
-          (typeof normalizePeruPhone === 'function' ? normalizePeruPhone(c.phone) : c.phone) === normPhone
-        ))
-      );
+      if (!Array.isArray(state.contacts)) state.contacts = [];
 
-      if (!exists) {
-        state.clients.push({
-          id: 'cli_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: name || rawPhone,
-          phone: rawPhone,
-          address: '',
-          mapsUrl: ''
-        });
+    const exists = state.contacts.some(c =>
+      (name && c.name && c.name.toLowerCase() === name.toLowerCase()) ||
+      (normPhone && c.phone && (
+        (typeof normalizePeruPhone === 'function' ? normalizePeruPhone(c.phone) : c.phone) === normPhone
+      ))
+    );
+
+    if (!exists) {
+      state.contacts.push({
+        id: 'cnt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: name || rawPhone,
+        phone: rawPhone,
+        address: '',
+        mapsUrl: '',
+        source: 'vcf',
+        updatedAt: Date.now()
+      });
         added++;
       }
     }
 
     e.target.value = '';
     if (added > 0) {
+      state.updatedAt = Date.now();
       saveState();
     }
     showToast(`Importados ${added} contacto(s) nuevos`);
