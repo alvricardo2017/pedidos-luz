@@ -6,6 +6,7 @@
   <title>Agregados Luz — Control de Pedidos</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0284C7" id="metaThemeColor" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -2151,7 +2152,7 @@ iframe[src*="netlify"],
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
-  padding: 10px 12px !important;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px !important;
   width: 100% !important;
   box-sizing: border-box !important;
 }
