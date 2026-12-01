@@ -2145,6 +2145,50 @@ iframe[src*="netlify"],
   visibility: hidden !important;
   opacity: 0 !important;
   pointer-events: none !important;
+}/* === ARREGLO BARRA SUPERIOR === */
+.header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.brand {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+.header h1 {
+  font-size: clamp(1rem, 4.2vw, 1.2rem) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin: 0 !important;
+}
+
+.header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+.btn-header {
+  padding: 6px 10px !important;
+  font-size: 0.85rem !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+.btn-header-icon {
+  padding: 6px 8px !important;
+  flex-shrink: 0 !important;
 }
   </style>
 </head>
@@ -4028,6 +4072,11 @@ iframe[src*="netlify"],
         document.getElementById('btnTheme').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
         applyColors();
         renderHeaderLogo();
+        const metaTheme = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
+if (metaTheme) {
+  const activeTheme = document.documentElement.getAttribute('data-theme');
+  metaTheme.setAttribute('content', activeTheme === 'dark' ? '#07132a' : '#f1f5f9');
+}
       }
 
       document.getElementById('btnTheme').addEventListener('click', () => {
@@ -4036,6 +4085,11 @@ iframe[src*="netlify"],
         document.documentElement.setAttribute('data-theme', next);
         storeSet(THEME_KEY, next);
         document.getElementById('btnTheme').textContent = next === 'dark' ? '☀️' : '🌙';
+        const metaTheme = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
+if (metaTheme) {
+  const activeTheme = document.documentElement.getAttribute('data-theme');
+  metaTheme.setAttribute('content', activeTheme === 'dark' ? '#07132a' : '#f1f5f9');
+}
       });
 
       document.getElementById('logoBtn').addEventListener('click', () => {
