@@ -10961,7 +10961,19 @@ function mergeById(localArr, remoteArr) {
             updateCloudSettingsUI();
             if (!silent) showToast('Datos actualizados desde la nube ✓');
           } else if (localTs > remoteTs) {
-            await cloudPush(silent);
+            state = {
+        ...state,
+        orders: mergeById(remote.orders, state.orders),
+        clients: mergeById(remote.clients, state.clients),
+        trash: mergeById(remote.trash, state.trash),
+        quotes: mergeById(remote.quotes, state.quotes),
+        quoteSeq: Math.max(Number(state.quoteSeq || 1), Number(remote.quoteSeq || 1)),
+        seq: Math.max(Number(state.seq || 1), Number(remote.seq || 1)),
+        updatedAt: Math.max(localTs, remoteTs)
+      };
+      ensureClientIds(state);
+      saveState(true);
+      await cloudPush(silent);
           } else {
             settings.cloudSync.lastSyncAt = new Date().toISOString();
             cloudSyncState = 'ok';
