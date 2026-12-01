@@ -6,7 +6,7 @@
   <title>Agregados Luz — Control de Pedidos</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#07132a" id="metaThemeColor" />
-  <meta name="color-scheme" content="dark light" />
+  <meta name="color-scheme" content="dark" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -4089,6 +4089,12 @@ iframe[src*="netlify"],
     document.head.appendChild(newMeta);
   }
 }
+
+window.addEventListener('pageshow', () => {
+  if (typeof syncThemeColorMeta === 'function') {
+    syncThemeColorMeta();
+  }
+});
 
       function initThemeAndLogo() {
         const savedTheme = storeGet(THEME_KEY) || 'dark';
