@@ -4190,8 +4190,34 @@ window.addEventListener('pageshow', () => {
           }
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
           renderMain();
+          if (ui.tab !== 'pendientes' && (!window.history.state || window.history.state.appTab !== ui.tab)) {
+      history.pushState({ appTab: ui.tab }, '', window.location.href);
+    }
         });
       });
+      if (!window.history.state || !window.history.state.appTab) {
+  history.replaceState({ appTab: ui.tab || 'pendientes' }, '', window.location.href);
+}
+
+window.addEventListener('popstate', () => {
+  const activeModal = document.querySelector('.modal-backdrop.open, .modal-backdrop.active, .modal.open');
+  if (activeModal) {
+    activeModal.classList.remove('open', 'active');
+    return;
+  }
+
+  if (ui.tab && ui.tab !== 'pendientes') {
+    ui.tab = 'pendientes';
+    ui.pendingFilter = 'all';
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === 'pendientes');
+    });
+    renderMain();
+    history.pushState({ appTab: 'pendientes' }, '', window.location.href);
+  } else {
+    history.pushState({ appTab: 'pendientes' }, '', window.location.href);
+  }
+});
 
       function syncClient(name, phone, address, mapsUrl, itemsForMemory, dateStr, preferredClientId) {
         const cleanName = (name || '').trim();
