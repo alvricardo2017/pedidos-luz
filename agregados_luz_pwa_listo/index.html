@@ -4075,17 +4075,28 @@ iframe[src*="netlify"],
         }
       }
 
+      function syncThemeColorMeta() {
+  const activeTheme = document.documentElement.getAttribute('data-theme');
+  const nextColor = activeTheme === 'dark' ? '#07132a' : '#f1f5f9';
+  const oldMeta = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
+  const newMeta = document.createElement('meta');
+  newMeta.name = 'theme-color';
+  newMeta.id = 'metaThemeColor';
+  newMeta.content = nextColor;
+  if (oldMeta && oldMeta.parentNode) {
+    oldMeta.parentNode.replaceChild(newMeta, oldMeta);
+  } else {
+    document.head.appendChild(newMeta);
+  }
+}
+
       function initThemeAndLogo() {
         const savedTheme = storeGet(THEME_KEY) || 'dark';
         document.documentElement.setAttribute('data-theme', savedTheme);
         document.getElementById('btnTheme').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
         applyColors();
         renderHeaderLogo();
-        const metaTheme = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
-if (metaTheme) {
-  const activeTheme = document.documentElement.getAttribute('data-theme');
-  metaTheme.setAttribute('content', activeTheme === 'dark' ? '#07132a' : '#f1f5f9');
-}
+       syncThemeColorMeta();
       }
 
       document.getElementById('btnTheme').addEventListener('click', () => {
@@ -4094,11 +4105,7 @@ if (metaTheme) {
         document.documentElement.setAttribute('data-theme', next);
         storeSet(THEME_KEY, next);
         document.getElementById('btnTheme').textContent = next === 'dark' ? '☀️' : '🌙';
-        const metaTheme = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
-if (metaTheme) {
-  const activeTheme = document.documentElement.getAttribute('data-theme');
-  metaTheme.setAttribute('content', activeTheme === 'dark' ? '#07132a' : '#f1f5f9');
-}
+        syncThemeColorMeta();
       });
 
       document.getElementById('logoBtn').addEventListener('click', () => {
