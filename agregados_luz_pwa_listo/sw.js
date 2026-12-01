@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agregados-luz-pwa-v6';
+const CACHE_NAME = 'agregados-luz-pwa-v7';
 const APP_SHELL = [
   './',
   './index.html',
