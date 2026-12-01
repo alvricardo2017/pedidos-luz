@@ -10891,7 +10891,25 @@ if (cfgImportVcfBtn && cfgVcfFileInput) {
           return false;
         }
       }
-
+function mergeById(localArr, remoteArr) {
+  const map = new Map();
+  (Array.isArray(localArr) ? localArr : []).forEach((item, idx) => {
+    if (!item) return;
+    const key = item.id ?? item._id ?? `local_${idx}`;
+    map.set(String(key), item);
+  });
+  (Array.isArray(remoteArr) ? remoteArr : []).forEach((item, idx) => {
+    if (!item) return;
+    const key = item.id ?? item._id ?? `remote_${idx}`;
+    const prev = map.get(String(key));
+    const prevTs = Number(prev?.updatedAt || 0);
+    const nextTs = Number(item?.updatedAt || 0);
+    if (!prev || nextTs >= prevTs) {
+      map.set(String(key), prev ? { ...prev, ...item } : item);
+    }
+  });
+  return Array.from(map.values());
+}
       async function cloudSyncBidirectional(silent) {
         const endpoint = getCloudEndpoint();
         if (!endpoint) {
@@ -10914,15 +10932,16 @@ if (cfgImportVcfBtn && cfgVcfFileInput) {
           const localTs = Number(state.updatedAt || 0);
 
           if (remoteTs > localTs) {
-            state = {
-              orders: Array.isArray(remote.orders) ? remote.orders : [],
-              clients: Array.isArray(remote.clients) ? remote.clients : [],
-              trash: Array.isArray(remote.trash) ? remote.trash : [],
-              quotes: Array.isArray(remote.quotes) ? remote.quotes : [],
-              quoteSeq: remote.quoteSeq || 1,
-              seq: remote.seq || 1,
-              updatedAt: remoteTs
-            };
+          state = {
+      ...state,
+      orders: mergeById(state.orders, remote.orders),
+      clients: mergeById(state.clients, remote.clients),
+      trash: mergeById(state.trash, remote.trash),
+      quotes: mergeById(state.quotes, remote.quotes),
+      quoteSeq: Math.max(Number(state.quoteSeq || 1), Number(remote.quoteSeq || 1)),
+      seq: Math.max(Number(state.seq || 1), Number(remote.seq || 1)),
+      updatedAt: Math.max(localTs, remoteTs)
+    };
             ensureClientIds(state);
             if (remote.sharedSettings) {
               settings.yapePhone = remote.sharedSettings.yapePhone ?? settings.yapePhone;
