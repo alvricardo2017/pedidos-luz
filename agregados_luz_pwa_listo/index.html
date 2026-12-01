@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Agregados Luz — Control de Pedidos</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0284C7" id="metaThemeColor" />
+  <meta name="theme-color" content="#07132a" id="metaThemeColor" />
   <meta name="color-scheme" content="dark light" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -2636,12 +2636,7 @@ iframe[src*="netlify"],
         <button type="button" class="btn-close" data-close="settingsModal" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
       </div>
       <div class="modal-body">
-        <div style="margin-bottom:10px;">
-  <button type="button" class="btn-secondary" id="cfgImportVcf" style="width:100%;padding:10px 12px;font-weight:600;">
-    📇 Importar contactos (.vcf)
-  </button>
-  <input type="file" id="cfgVcfFileInput" accept=".vcf,text/vcard" style="display:none;" />
-</div>
+       
 
         <div class="settings-group-lbl">Negocio y Precios</div>
 
@@ -2878,6 +2873,13 @@ iframe[src*="netlify"],
             <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
           </div>
         </div>
+
+        <div style="margin-top:12px;margin-bottom:4px;">
+  <button type="button" class="btn-secondary" id="cfgImportVcf" style="width:100%;padding:10px 12px;font-weight:600;">
+    📇 Importar contactos (.vcf)
+  </button>
+  <input type="file" id="cfgVcfFileInput" accept=".vcf,text/vcard" style="display:none;" />
+</div>
 
       </div>
     </div>
