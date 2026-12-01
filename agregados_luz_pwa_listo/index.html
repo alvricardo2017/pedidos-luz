@@ -6073,6 +6073,20 @@ if (metaTheme) {
           } else {
             ui.selectedClientId = '';
             ui.selectedClientName = '';
+            if (name || phone) {
+        const newId = 'cli_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const newCli = {
+          id: newId,
+          name: name || phone,
+          phone: phone || '',
+          address: '',
+          mapsUrl: ''
+        };
+        state.clients.push(newCli);
+        ui.selectedClientId = newCli.id;
+        ui.selectedClientName = newCli.name;
+        saveState();
+      }
           }
           renderClientObrasPicker();
           renderClientDebtAlert();
@@ -6105,8 +6119,10 @@ if (metaTheme) {
         renderClientPriceMemory();
         const q = typed.toLowerCase();
         if (!q) { sugBox.classList.remove('open'); return; }
-        const matches = state.clients.filter(c => c.name.toLowerCase().includes(q)).slice(0, 5);
-        if (!matches.length) { sugBox.classList.remove('open'); return; }
+     const matches = state.clients.filter(c =>
+  (c.name && c.name.toLowerCase().includes(q)) ||
+  (c.phone && c.phone.toLowerCase().includes(q))
+).slice(0, 5);
 
         sugBox.innerHTML = matches.map(c => `
           <div class="sug-item" data-cid="${c.id}">
