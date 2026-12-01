@@ -4076,20 +4076,18 @@ iframe[src*="netlify"],
       }
 
       function syncThemeColorMeta() {
-  const activeTheme = document.documentElement.getAttribute('data-theme');
-  const nextColor = activeTheme === 'dark' ? '#07132a' : '#f1f5f9';
+  const c1 = (typeof settings !== 'undefined' && settings.brandColor) ? settings.brandColor : '#0284C7';
   const oldMeta = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
   const newMeta = document.createElement('meta');
   newMeta.name = 'theme-color';
   newMeta.id = 'metaThemeColor';
-  newMeta.content = nextColor;
+  newMeta.content = c1;
   if (oldMeta && oldMeta.parentNode) {
     oldMeta.parentNode.replaceChild(newMeta, oldMeta);
   } else {
     document.head.appendChild(newMeta);
   }
 }
-
 window.addEventListener('pageshow', () => {
   if (typeof syncThemeColorMeta === 'function') {
     syncThemeColorMeta();
